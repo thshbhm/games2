@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Have Fun</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: #F2E8D5;
+  color: #4A1420;
+  font-family: Arial, sans-serif;
+  padding: 30px 20px;
+}
+
+header {
+  text-align: center;
+  margin: 100px 0 85px;
+}
+
+header h1 {
+  font-size: clamp(42px, 8vw, 64px);
+  margin-bottom: 15px;
+  color: #5B1725;
+}
+
+header p {
+  color: #79545A;
+  font-size: 21px;
+}
+
+.games {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+  max-width: 950px;
+  margin: auto;
+}
+
+.game {
+  display: block;
+  background: #5B1725;
+  padding: 30px 26px;
+  min-height: 210px;
+  border-radius: 22px;
+  text-decoration: none;
+  color: #F2E8D5;
+  transition: transform 0.2s ease;
+  cursor: pointer;
+}
+
+.game:hover {
+  transform: scale(1.035);
+}
+
+.game:active {
+  transform: scale(0.98);
+}
+
+.emoji {
+  font-size: 42px;
+  margin-bottom: 20px;
+}
+
+.game h2 {
+  font-size: 25px;
+  margin-bottom: 12px;
+}
+
+.game p {
+  color: #E8D8C0;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+footer {
+  text-align: center;
+  margin: 65px 0 25px;
+  color: #79545A;
+  font-size: 14px;
+}
+
+@media (max-width: 600px) {
+  header {
+    margin: 75px 0 65px;
+  }
+
+  .games {
+    grid-template-columns: 1fr;
+  }
+
+  .game {
+    min-height: 190px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>Have Fun</h1>
+  <p>Let's Play!!!</p>
+</header>
+
+<main class="games">
+
+  <a class="game" href="reactiontime.html">
+    <div class="emoji">⚡</div>
+    <h2>Reaction Time</h2>
+    <p>How fast are your reflexes?</p>
+  </a>
+
+  <a class="game" href="#">
+    <div class="emoji">🔢</div>
+    <h2>Guess the Number</h2>
+    <p>Can you find the hidden number?</p>
+  </a>
+
+  <a class="game" href="#">
+    <div class="emoji">🧠</div>
+    <h2>Memory Test</h2>
+    <p>Test your memory.</p>
+  </a>
+
+  <a class="game" href="#">
+    <div class="emoji">⌨️</div>
+    <h2>Typing Speed</h2>
+    <p>How fast can you type?</p>
+  </a>
+
+  <a class="game" href="#">
+    <div class="emoji">🎨</div>
+    <h2>Color Challenge</h2>
+    <p>Challenge your perception.</p>
+  </a>
+
+  <a class="game" href="#">
+    <div class="emoji">🌍</div>
+    <h2>Coming Soon</h2>
+    <p>Something interesting is coming.</p>
+  </a>
+
+</main>
+
+<footer>
+  Made for fun.
+</footer>
+
+</body>
+</html>
+
