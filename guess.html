@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guess the Number</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: #F2E8D5;
+  color: #79545A;
+  font-family: Arial, sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+
+.container {
+  width: 100%;
+  max-width: 450px;
+  text-align: center;
+}
+
+h1 {
+  color: #5B1725;
+  font-size: 36px;
+}
+
+p {
+  font-size: 17px;
+}
+
+input {
+  width: 100%;
+  padding: 15px;
+  font-size: 20px;
+  text-align: center;
+  border: 2px solid #5B1725;
+  border-radius: 10px;
+  background: #fffaf0;
+  color: #5B1725;
+  margin: 15px 0;
+}
+
+button {
+  padding: 13px 22px;
+  margin: 6px;
+  border: none;
+  border-radius: 9px;
+  background: #5B1725;
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+#message {
+  min-height: 30px;
+  font-weight: bold;
+  font-size: 19px;
+  margin: 18px 0;
+}
+
+#hint {
+  margin: 18px auto;
+  padding: 15px;
+  border-radius: 10px;
+  background: #e7d6bd;
+  font-weight: bold;
+  display: none;
+}
+
+.back {
+  display: inline-block;
+  margin-top: 25px;
+  color: #5B1725;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Guess the Number</h1>
+
+<p>I'm thinking of a number between 1 and 100.</p>
+<p>Can you guess it?</p>
+
+<input type="number" id="guessInput"
+min="1" max="100" placeholder="Enter your guess">
+
+<button id="guessButton">GUESS</button>
+
+<div id="message">Good luck!</div>
+
+<p>Wrong guesses: <span id="attempts">0</span></p>
+
+<button id="hintButton" disabled>HINT 🔒</button>
+
+<div id="hint"></div>
+
+<br>
+
+<button id="newGameButton">NEW GAME</button>
+
+<a class="back" href="index.html">← Back to Home</a>
+
+</div>
+
+<script>
+let secretNumber;
+let wrongGuesses = 0;
+let gameOver = false;
+let hintUsed = false;
+
+const input = document.getElementById("guessInput");
+const message = document.getElementById("message");
+const attempts = document.getElementById("attempts");
+const hintButton = document.getElementById("hintButton");
+const hintBox = document.getElementById("hint");
+
+function startGame() {
+  secretNumber = Math.floor(Math.random() * 100) + 1;
+  wrongGuesses = 0;
+  gameOver = false;
+  hintUsed = false;
+
+  input.value = "";
+  input.disabled = false;
+  message.textContent = "Good luck!";
+  attempts.textContent = "0";
+
+  hintButton.disabled = true;
+  hintButton.textContent = "HINT 🔒";
+  hintBox.style.display = "none";
+  hintBox.textContent = "";
+
+  document.getElementById("guessButton").disabled = false;
+}
+
+function isBuzzNumber(number) {
+  return number % 7 === 0 || number % 10 === 7;
+}
+
+function isPrime(number) {
+  if (number < 2) return false;
+
+  for (let i = 2; i <= Math.sqrt(number); i++) {
+    if (number % i === 0) return false;
+  }
+
+  return true;
+}
+
+function getHint() {
+  const facts = [];
+
+  if (isPrime(secretNumber)) {
+    facts.push("Prime");
+  } else {
+    facts.push("Composite");
+  }
+
+  if (isBuzzNumber(secretNumber)) {
+    facts.push("Buzz");
+  }
+
+  const fact = facts[Math.floor(Math.random() * facts.length)];
+
+  hintBox.textContent = "The number is a " + fact + " number.";
+  hintBox.style.display = "block";
+
+  hintUsed = true;
+  hintButton.disabled = true;
+  hintButton.textContent = "HINT USED";
+}
+
+function makeGuess() {
+  if (gameOver) return;
+
+  const guess = Number(input.value);
+
+  if (!input.value || !Number.isInteger(guess) || guess < 1 || guess > 100) {
+    message.textContent = "Enter a number between 1 and 100!";
+    return;
+  }
+
+  if (guess === secretNumber) {
+    message.textContent = "Correct! You got it! 🎉";
+    gameOver = true;
+    input.disabled = true;
+    document.getElementById("guessButton").disabled = true;
+    return;
+  }
+
+  wrongGuesses++;
+  attempts.textContent = wrongGuesses;
+
+  if (guess > secretNumber) {
+    message.textContent = "Too high! Try again.";
+  } else {
+    message.textContent = "Too low! Try again.";
+  }
+
+  if (wrongGuesses >= 3 && !hintUsed) {
+    hintButton.disabled = false;
+    hintButton.textContent = "HINT 💡";
+  }
+
+  input.value = "";
+  input.focus();
+}
+
+document.getElementById("guessButton")
+  .addEventListener("click", makeGuess);
+
+document.getElementById("newGameButton")
+  .addEventListener("click", startGame);
+
+hintButton.addEventListener("click", getHint);
+
+input.addEventListener("keydown", function(event) {
+  if (event.key === "Enter") makeGuess();
+});
+
+startGame();
+</script>
+
+</body>
+</html>
