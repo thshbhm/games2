@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reaction Time</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 25px 20px 50px;
+  background: #F2E8D5;
+  color: #5B1725;
+  font-family: Arial, sans-serif;
+  text-align: center;
+}
+
+h1 {
+  margin-top: 55px;
+  font-size: 38px;
+}
+
+.subtitle {
+  margin-top: 12px;
+  color: #79545A;
+  font-size: 17px;
+}
+
+#game {
+  max-width: 500px;
+  height: 280px;
+  margin: 40px auto 22px;
+  border-radius: 20px;
+  background: #5B1725;
+  color: #F2E8D5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  font-size: 26px;
+  font-weight: bold;
+  cursor: pointer;
+  user-select: none;
+}
+
+button {
+  background: #5B1725;
+  color: #F2E8D5;
+  border: none;
+  padding: 14px 35px;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:active {
+  transform: scale(0.96);
+}
+
+#result {
+  font-size: 21px;
+  margin: 28px auto;
+  line-height: 1.7;
+  font-weight: bold;
+}
+
+.history {
+  max-width: 600px;
+  margin: 55px auto 0;
+  text-align: left;
+}
+
+.history h2 {
+  text-align: center;
+  margin-bottom: 22px;
+  font-size: 27px;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 25px;
+}
+
+.stat {
+  background: #5B1725;
+  color: #F2E8D5;
+  padding: 18px 10px;
+  border-radius: 14px;
+  text-align: center;
+}
+
+.stat strong {
+  display: block;
+  font-size: 27px;
+  margin-bottom: 6px;
+}
+
+.stat span {
+  font-size: 13px;
+  color: #E8D8C0;
+}
+
+.history-list {
+  background: #FFF9EF;
+  border-radius: 15px;
+  padding: 16px;
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  text-align: center;
+}
+
+th, td {
+  padding: 13px 7px;
+  border-bottom: 1px solid #E6D8C5;
+}
+
+th {
+  color: #79545A;
+}
+
+.empty {
+  text-align: center;
+  padding: 25px 5px;
+  color: #79545A;
+  font-size: 15px;
+}
+
+.clear-button {
+  display: block;
+  margin: 20px auto 0;
+  background: #8A3946;
+  padding: 12px 23px;
+  font-size: 14px;
+}
+
+.back {
+  display: block;
+  margin-top: 45px;
+  color: #5B1725;
+  text-decoration: none;
+  font-size: 16px;
+}
+
+@media (max-width: 400px) {
+  #game {
+    height: 240px;
+    font-size: 23px;
+  }
+
+  table {
+    font-size: 12px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<h1>⚡ Reaction Time</h1>
+
+<p class="subtitle">
+Test how fast your reflexes are!
+</p>
+
+<div id="game">Press PLAY to begin</div>
+
+<button id="playButton">PLAY</button>
+
+<div id="result" aria-live="polite"></div>
+
+<section class="history">
+
+  <h2>🏆 Score History</h2>
+
+  <div class="stats">
+    <div class="stat">
+      <strong id="totalAttempts">0</strong>
+      <span>Total Attempts</span>
+    </div>
+
+    <div class="stat">
+      <strong id="bestScore">-</strong>
+      <span>Highest Score</span>
+    </div>
+  </div>
+
+  <div class="history-list">
+
+    <table>
+      <thead>
+        <tr>
+          <th>Attempt</th>
+          <th>Reaction</th>
+          <th>Score</th>
+        </tr>
+      </thead>
+      <tbody id="historyBody"></tbody>
+    </table>
+
+    <div id="emptyMessage" class="empty">
+      No scores yet. Play your first round!
+    </div>
+
+  </div>
+
+  <button class="clear-button" id="clearButton">
+    CLEAR HISTORY
+  </button>
+
+</section>
+
+<a class="back" href="index.html">← Back to Home</a>
+
+<script>
+
+let startTime;
+let timeout;
+let waiting = false;
+let ready = false;
+
+const game = document.getElementById("game");
+const result = document.getElementById("result");
+const historyBody = document.getElementById("historyBody");
+
+const storageKey = "funGamesReactionHistory";
+
+let scores = [];
+
+function loadHistory() {
+  try {
+    const saved = localStorage.getItem(storageKey);
+    const parsed = saved ? JSON.parse(saved) : [];
+
+    scores = Array.isArray(parsed)
+      ? parsed.filter(item =>
+          item &&
+          Number.isFinite(item.reaction) &&
+          Number.isFinite(item.score)
+        )
+      : [];
+
+  } catch (error) {
+    scores = [];
+  }
+
+  renderHistory();
+}
+
+function saveHistory() {
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(scores));
+    return true;
+  } catch (error) {
+    return false;
+  }
+}
+
+function renderHistory() {
+
+  historyBody.innerHTML = "";
+
+  document.getElementById("totalAttempts").textContent =
+    scores.length;
+
+  if (scores.length === 0) {
+
+    document.getElementById("bestScore").textContent = "-";
+
+    document.getElementById("emptyMessage").style.display =
+      "block";
+
+    return;
+  }
+
+  const highest = Math.max(
+    ...scores.map(item => item.score)
+  );
+
+  document.getElementById("bestScore").textContent =
+    highest + "/10";
+
+  document.getElementById("emptyMessage").style.display =
+    "none";
+
+  scores.forEach((item, index) => {
+
+    const row = document.createElement("tr");
+
+    const attempt = document.createElement("td");
+    const reaction = document.createElement("td");
+    const score = document.createElement("td");
+
+    attempt.textContent = index + 1;
+    reaction.textContent = item.reaction + " ms";
+    score.textContent = item.score + "/10";
+
+    row.appendChild(attempt);
+    row.appendChild(reaction);
+    row.appendChild(score);
+
+    historyBody.prepend(row);
+
+  });
+}
+
+function startGame() {
+
+  clearTimeout(timeout);
+
+  waiting = true;
+  ready = false;
+
+  result.textContent = "";
+
+  game.style.background = "#5B1725";
+  game.textContent = "Wait for GREEN...";
+
+  const delay = Math.random() * 3000 + 2000;
+
+  timeout = setTimeout(() => {
+
+    game.style.background = "#238B45";
+    game.textContent = "CLICK NOW!";
+
+    startTime = Date.now();
+    ready = true;
+
+  }, delay);
+}
+
+game.addEventListener("click", () => {
+
+  if (!waiting) return;
+
+  if (!ready) {
+
+    clearTimeout(timeout);
+
+    waiting = false;
+
+    game.style.background = "#B52B35";
+    game.textContent = "Too Early!";
+
+    result.textContent =
+      "You clicked too soon. Press PLAY to try again!";
+
+    return;
+  }
+
+  const reaction = Date.now() - startTime;
+
+  let score;
+
+  if (reaction < 200) score = 10;
+  else if (reaction < 250) score = 9;
+  else if (reaction < 300) score = 8;
+  else if (reaction < 350) score = 7;
+  else if (reaction < 400) score = 6;
+  else if (reaction < 450) score = 5;
+  else if (reaction < 500) score = 4;
+  else if (reaction < 550) score = 3;
+  else if (reaction < 600) score = 2;
+  else score = 1;
+
+  result.innerHTML =
+    "Reaction Time: " + reaction + " ms<br>" +
+    "Score: " + score + "/10";
+
+  game.style.background = "#5B1725";
+  game.textContent = "Well Done!";
+
+  waiting = false;
+  ready = false;
+
+  scores.push({
+    reaction: reaction,
+    score: score
+  });
+
+  const saved = saveHistory();
+  renderHistory();
+
+  if (!saved) {
+    result.innerHTML +=
+      "<br><small>History could not be saved in this browser.</small>";
+  }
+
+});
+
+function clearHistory() {
+
+  clearTimeout(timeout);
+  waiting = false;
+  ready = false;
+
+  scores = [];
+
+  try {
+    localStorage.removeItem(storageKey);
+  } catch (error) {
+    result.textContent =
+      "Browser storage could not be cleared.";
+    renderHistory();
+    return;
+  }
+
+  renderHistory();
+
+  result.textContent = "Score history cleared!";
+
+  game.style.background = "#5B1725";
+  game.textContent = "Press PLAY to begin";
+}
+
+document.getElementById("playButton")
+  .addEventListener("click", startGame);
+
+document.getElementById("clearButton")
+  .addEventListener("click", clearHistory);
+
+loadHistory();
+
+</script>
+
+</body>
+</html>
