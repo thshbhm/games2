@@ -282,7 +282,7 @@ footer {
       hitY = true;
     }
 
-    if (hitX || hitY) {
+    if (hitX && hitY) {
       colorIndex = (colorIndex + 1) % colors.length;
       logo.style.color = colors[colorIndex];
       logo.style.borderColor = colors[colorIndex];
