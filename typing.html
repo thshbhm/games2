@@ -216,10 +216,20 @@ function renderPassage() {
       ? "&gt;"
       : text[i];
 
-    html += `<span class="${className}">${char}</span>`;
+    html += `<span class="${className}" id="char${i}">${char}</span>`;
   }
 
   passageBox.innerHTML = html;
+
+  const currentChar = document.getElementById("char" + typed.length);
+
+  if (currentChar) {
+    const target = currentChar.offsetLeft +
+      currentChar.offsetWidth / 2 -
+      passageBox.clientWidth / 2;
+
+    passageBox.scrollLeft = target;
+  }
 }
 
 function updateStats() {
