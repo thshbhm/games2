@@ -374,20 +374,9 @@ game.addEventListener("click", () => {
   else if (reaction < 600) score = 2;
   else score = 1;
 
-  const messages = [
-      "Too slow sakshi💔",
-        "Saransh unfollowed u💔",
-          "Priyash ghosted u💔",
-            "Shruti betrayed u💔"
-            ];
-
-            const randomMessage =
-              messages[Math.floor(Math.random() * messages.length)];
-
-              result.innerHTML =
-                "Reaction Time: " + reaction + " ms<br>" +
-                  "Score: " + score + "/10<br><br>" +
-                    "<strong>" + randomMessage + "</strong>";
+  result.innerHTML =
+    "Reaction Time: " + reaction + " ms<br>" +
+      "Score: " + score + "/10";
 
   game.style.background = "#5B1725";
   game.textContent = "Well Done!";
