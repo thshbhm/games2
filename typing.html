@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Typing Speed Test</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: #F2E8D5;
+  color: #79545A;
+  font-family: Arial, sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+
+.container {
+  width: 100%;
+  max-width: 650px;
+  text-align: center;
+}
+
+h1 {
+  color: #5B1725;
+  font-size: 34px;
+}
+
+.stats {
+  display: flex;
+  justify-content: space-around;
+  gap: 10px;
+  margin: 25px 0;
+  flex-wrap: wrap;
+}
+
+.stat {
+  background: #5B1725;
+  color: white;
+  padding: 15px;
+  border-radius: 10px;
+  min-width: 110px;
+}
+
+.stat strong {
+  display: block;
+  font-size: 25px;
+  margin-top: 5px;
+}
+
+#passage {
+  background: #fffaf0;
+  padding: 22px;
+  border-radius: 12px;
+  font-size: 19px;
+  line-height: 1.8;
+  text-align: left;
+  border: 2px solid #5B1725;
+  margin-bottom: 18px;
+  min-height: 130px;
+}
+
+.correct {
+  color: #16834a;
+}
+
+.incorrect {
+  color: #d32f2f;
+  background: #f8dada;
+}
+
+.current {
+  border-bottom: 2px solid #5B1725;
+}
+
+textarea {
+  width: 100%;
+  height: 120px;
+  padding: 15px;
+  border: 2px solid #5B1725;
+  border-radius: 10px;
+  background: #fffaf0;
+  font-size: 17px;
+  resize: none;
+  color: #5B1725;
+}
+
+button {
+  background: #5B1725;
+  color: white;
+  border: none;
+  padding: 14px 25px;
+  border-radius: 9px;
+  font-size: 16px;
+  margin: 15px 5px;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.5;
+}
+
+#result {
+  font-size: 19px;
+  font-weight: bold;
+  margin: 20px 0;
+}
+
+.back {
+  display: block;
+  margin-top: 15px;
+  color: #5B1725;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Typing Speed Test</h1>
+<p>Type the passage as quickly and accurately as you can!</p>
+
+<div class="stats">
+  <div class="stat">
+    TIME
+    <strong id="time">60</strong>
+  </div>
+
+  <div class="stat">
+    WPM
+    <strong id="wpm">0</strong>
+  </div>
+
+  <div class="stat">
+    ACCURACY
+    <strong id="accuracy">100%</strong>
+  </div>
+</div>
+
+<div id="passage"></div>
+
+<textarea id="typingInput"
+placeholder="Press START and begin typing..."
+disabled></textarea>
+
+<br>
+
+<button id="startButton">START</button>
+<button id="restartButton">RESTART</button>
+
+<div id="result"></div>
+
+<a class="back" href="index.html">← Back to Home</a>
+
+</div>
+
+<script>
+
+const passages = [
+  "Success is not final and failure is not fatal. It is the courage to continue that counts.",
+
+  "The world is full of possibilities waiting to be explored. Never stop learning and discovering.",
+
+  "Technology connects people across the world and makes information easier to access.",
+
+  "A journey of a thousand miles begins with a single step. Keep moving forward.",
+
+  "Creativity is intelligence having fun. Sometimes the best ideas come from simple thoughts.",
+
+  "Life is a collection of moments. Make every moment meaningful and worth remembering."
+];
+
+let text = "";
+let timeLeft = 60;
+let timer = null;
+let started = false;
+let finished = false;
+
+const passageBox = document.getElementById("passage");
+const input = document.getElementById("typingInput");
+
+function choosePassage() {
+  text = passages[Math.floor(Math.random() * passages.length)];
+}
+
+function renderPassage() {
+  const typed = input.value;
+  let html = "";
+
+  for (let i = 0; i < text.length; i++) {
+    let className = "";
+
+    if (i < typed.length) {
+      className = typed[i] === text[i]
+        ? "correct"
+        : "incorrect";
+    } else if (i === typed.length) {
+      className = "current";
+    }
+
+    const char = text[i] === " "
+      ? "&nbsp;"
+      : text[i] === "&"
+      ? "&amp;"
+      : text[i] === "<"
+      ? "&lt;"
+      : text[i] === ">"
+      ? "&gt;"
+      : text[i];
+
+    html += `<span class="${className}">${char}</span>`;
+  }
+
+  passageBox.innerHTML = html;
+}
+
+function updateStats() {
+  const typed = input.value;
+  let correct = 0;
+
+  for (let i = 0; i < typed.length; i++) {
+    if (typed[i] === text[i]) correct++;
+  }
+
+  const elapsed = 60 - timeLeft;
+  const minutes = Math.max(elapsed / 60, 1 / 60);
+
+  const wpm = Math.round((correct / 5) / minutes);
+
+  const accuracy = typed.length === 0
+    ? 100
+    : Math.round((correct / typed.length) * 100);
+
+  document.getElementById("wpm").textContent = wpm;
+  document.getElementById("accuracy").textContent = accuracy + "%";
+}
+
+function startGame() {
+  clearInterval(timer);
+
+  choosePassage();
+
+  timeLeft = 60;
+  started = true;
+  finished = false;
+
+  input.value = "";
+  input.disabled = false;
+
+  document.getElementById("time").textContent = 60;
+  document.getElementById("wpm").textContent = 0;
+  document.getElementById("accuracy").textContent = "100%";
+  document.getElementById("result").textContent = "";
+
+  renderPassage();
+  input.focus();
+
+  timer = setInterval(() => {
+    timeLeft--;
+
+    document.getElementById("time").textContent = timeLeft;
+
+    updateStats();
+
+    if (timeLeft <= 0) {
+      endGame();
+    }
+  }, 1000);
+}
+
+function endGame() {
+  clearInterval(timer);
+
+  started = false;
+  finished = true;
+  input.disabled = true;
+
+  updateStats();
+
+  document.getElementById("result").innerHTML =
+    "Time's up! 🎉<br>" +
+    "Your final speed: " +
+    document.getElementById("wpm").textContent +
+    " WPM<br>" +
+    "Accuracy: " +
+    document.getElementById("accuracy").textContent;
+}
+
+input.addEventListener("input", () => {
+  if (!started || finished) return;
+
+  renderPassage();
+  updateStats();
+
+  if (input.value.length >= text.length) {
+    endGame();
+  }
+});
+
+document.getElementById("startButton")
+  .addEventListener("click", startGame);
+
+document.getElementById("restartButton")
+  .addEventListener("click", startGame);
+
+choosePassage();
+renderPassage();
+
+</script>
+
+</body>
+</html>
